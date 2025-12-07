@@ -1,4 +1,4 @@
-package com.jagjeet.lookup.core.model;
+package com.jagjeet.lookup.autoconfigure.core.model;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Data;

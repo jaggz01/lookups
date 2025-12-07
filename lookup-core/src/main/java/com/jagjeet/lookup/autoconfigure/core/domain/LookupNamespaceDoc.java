@@ -1,4 +1,4 @@
-package com.jagjeet.lookup.core.domain;
+package com.jagjeet.lookup.autoconfigure.core.domain;
 
 import lombok.Data;
 

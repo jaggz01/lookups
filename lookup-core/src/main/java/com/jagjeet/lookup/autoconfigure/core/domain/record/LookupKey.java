@@ -1,4 +1,4 @@
-package com.jagjeet.lookup.core.domain.record;
+package com.jagjeet.lookup.autoconfigure.core.domain.record;
 
 import java.util.Objects;
 

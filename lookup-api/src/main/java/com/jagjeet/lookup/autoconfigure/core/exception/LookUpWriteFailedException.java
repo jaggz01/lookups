@@ -1,4 +1,4 @@
-package com.jagjeet.lookup.core.exception;
+package com.jagjeet.lookup.autoconfigure.core.exception;
 
 public class LookUpWriteFailedException extends Exception{
 
