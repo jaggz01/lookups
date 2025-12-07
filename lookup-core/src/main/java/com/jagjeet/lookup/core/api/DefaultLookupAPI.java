@@ -1,13 +1,10 @@
-package com.jagjeet.lookup.client.api;
+package com.jagjeet.lookup.core.api;
 
 import com.fasterxml.jackson.databind.JavaType;
-import com.jagjeet.lookup.api.LookupAPI;
-import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
-@Component
-public class DefaultLookupAPI implements LookupAPI {
+public class DefaultLookupAPI implements LookupAPI{
     @Override
     public <T> Optional<T> get(String namespace, String key, Class<T> valueType) {
         return Optional.empty();

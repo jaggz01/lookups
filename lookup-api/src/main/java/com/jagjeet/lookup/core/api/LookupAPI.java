@@ -1,4 +1,4 @@
-package com.jagjeet.lookup.api;
+package com.jagjeet.lookup.core.api;
 
 import com.fasterxml.jackson.databind.JavaType;
 
