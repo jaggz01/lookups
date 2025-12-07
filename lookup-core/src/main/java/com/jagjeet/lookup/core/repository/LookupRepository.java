@@ -1,7 +1,7 @@
-package com.jagjeet.lookup.autoconfigure.core.repository;
+package com.jagjeet.lookup.core.repository;
 
-import com.jagjeet.lookup.autoconfigure.core.domain.LookupEntry;
-import com.jagjeet.lookup.autoconfigure.core.domain.LookupNamespaceDoc;
+import com.jagjeet.lookup.core.domain.LookupEntry;
+import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import org.springframework.data.couchbase.repository.CouchbaseRepository;
 
 import java.util.Optional;
