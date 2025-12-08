@@ -10,13 +10,15 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class DefaultLookupAPI implements LookupAPI{
 
+    private final LookupRepository lookupRepository;
+
     @Override
     public <T> Optional<List<T>> get(String namespace, Class<T> valueType) {
-        return Optional.empty();
+        return lookupRepository.findByNamespace(namespace);
     }
 
     @Override
     public <T> Optional<T> get(String namespace, String key, JavaType javaType) {
-        return Optional.empty();
+        return lookupRepository.findByNamespaceAndKey(namespace, key);
     }
 }
