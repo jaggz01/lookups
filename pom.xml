@@ -67,6 +67,7 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
+
         <!-- Spring Data Couchbase -->
         <dependency>
             <groupId>org.springframework.data</groupId>

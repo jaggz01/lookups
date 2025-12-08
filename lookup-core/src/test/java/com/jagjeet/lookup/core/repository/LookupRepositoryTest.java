@@ -1,32 +1,45 @@
 package com.jagjeet.lookup.core.repository;
 
+import com.couchbase.client.java.Cluster;
+import com.couchbase.client.java.ClusterOptions;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.domain.LookupEntry;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
+import com.jagjeet.lookup.core.domain.record.LookupKey;
 import com.jagjeet.lookup.core.initializer.CouchbaseTestContainerBase;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import com.jagjeet.lookup.core.initializer.TestCouchbaseConfiguration;
+import com.jagjeet.lookup.core.service.LookupService;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
-@SpringJUnitConfig
-@ContextConfiguration
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration(classes = TestCouchbaseConfiguration.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class LookupRepositoryTest extends CouchbaseTestContainerBase {
 
-    static LookupRepository lookupRepository;
+    @Autowired
+    LookupRepository lookupRepository;
 
-    static ObjectMapper objectMapper = new ObjectMapper();
+    @Autowired
+    LookupService lookupService;
+
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeAll
-    static void saveMockData() throws JsonProcessingException {
+    void saveMockData() throws JsonProcessingException {
+        //Cluster cluster = Cluster.connect("localhost", ClusterOptions.clusterOptions("Administrator", "admin123"));
+        //cluster.bucket("lookups");
+        //cluster.waitUntilReady(Duration.ofSeconds(3_000));
+
         JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
         LookupEntry entry =  new LookupEntry();
         entry.setJsonNode(jsonNode);
@@ -45,6 +58,6 @@ public class LookupRepositoryTest extends CouchbaseTestContainerBase {
     @Test
     void testCouchbaseGetOperation() throws JsonProcessingException {
         JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
-        Assertions.assertEquals(lookupRepository.findByNamespaceAndKey("user-namespace", "users"), jsonNode);
+        Assertions.assertEquals(lookupService.get(new LookupKey("user-namespace",  "users")), jsonNode);
     }
 }
