@@ -11,6 +11,7 @@ import com.jagjeet.lookup.core.domain.record.LookupKey;
 import com.jagjeet.lookup.core.initializer.CouchbaseTestContainerBase;
 import com.jagjeet.lookup.core.initializer.TestCouchbaseConfiguration;
 import com.jagjeet.lookup.core.service.LookupService;
+import lombok.Data;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,11 +60,9 @@ public class LookupRepositoryTest {
 
     @Test
     void testGetNameSpaceKeyOperation() throws JsonProcessingException {
-        JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
-        LookupEntry lookupEntry = new LookupEntry();
-        lookupEntry.setJsonNode(jsonNode);
-        lookupEntry.setVersion(1L);
-        Assertions.assertEquals(lookupService.get(new LookupKey("user-namespace",  "users")), Optional.of(lookupEntry));
+        User user = new User();
+        user.setName("John Doe");
+        Assertions.assertEquals(lookupService.get(new LookupKey("user-namespace",  "users"), User.class), Optional.of(user));
     }
 
     @Test
@@ -76,5 +75,10 @@ public class LookupRepositoryTest {
         Map<String, LookupEntry> allInNamespace = lookupService.getAllInNamespace(new LookupKey("user-namespace", "users"));
         Assertions.assertEquals(1, allInNamespace.size());
         Assertions.assertEquals(lookupEntry.getJsonNode(), allInNamespace.get("users").getJsonNode());
+    }
+
+    @Data
+    static class User{
+        public String name;
     }
 }

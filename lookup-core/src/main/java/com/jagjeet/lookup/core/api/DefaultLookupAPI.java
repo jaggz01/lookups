@@ -16,11 +16,11 @@ public class DefaultLookupAPI {
 
     private final LookupService lookupService;
 
-    public <T> Map<String, LookupEntry> get(LookupKey lookupKey, Class<T> valueType) {
+    public <T> Map<String, LookupEntry> getAllInNameSpace(LookupKey lookupKey, Class<T> valueType) {
         return lookupService.getAllInNamespace(lookupKey);
     }
 
-    public <T> Optional<LookupEntry> get(LookupKey lookupKey, JavaType javaType) {
-        return lookupService.get(lookupKey);
+    public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) {
+        return lookupService.get(lookupKey, valueType);
     }
 }

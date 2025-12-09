@@ -13,8 +13,8 @@ import org.springframework.data.couchbase.repository.config.EnableCouchbaseRepos
 public class TestCouchbaseConfiguration extends AbstractCouchbaseConfiguration {
 
     @Bean
-    public LookupService lookupService(LookupRepository lookupRepository) {
-        return new LookupService(lookupRepository);
+    public LookupService lookupService(LookupRepository lookupRepository, ObjectMapper objectMapper) {
+        return new LookupService(lookupRepository, objectMapper);
     }
 
     @Bean
