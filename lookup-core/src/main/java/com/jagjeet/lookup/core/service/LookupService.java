@@ -7,7 +7,6 @@ import com.jagjeet.lookup.core.domain.record.LookupKey;
 import com.jagjeet.lookup.core.repository.LookupRepository;
 import lombok.RequiredArgsConstructor;
 
-import javax.swing.text.html.Option;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,25 +19,21 @@ public class LookupService {
     private final ObjectMapper objectMapper;
 
     public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) {
-        Optional<LookupEntry> lookupEntry =  lookupRepository.findById(lookupKey.namespace())
-                .map(lookupNamespaceDoc -> lookupNamespaceDoc.getValue().get(lookupKey.key()));
-        if(!lookupEntry.isEmpty()) {
-            return Optional.of(objectMapper.convertValue(lookupEntry.get().getJsonNode(), valueType));
-        }
-
-        return Optional.empty();
+        return  lookupRepository.findById(lookupKey.namespace())
+                .map(lookupNamespaceDoc -> lookupNamespaceDoc.getMap().get(lookupKey.key()))
+                .map(entry -> objectMapper.convertValue(entry.getJsonNode(), valueType));
     }
 
     public Map<String, LookupEntry>  getAllInNamespace(LookupKey lookupKey) {
         return lookupRepository.findById(lookupKey.namespace())
-                .map(LookupNamespaceDoc::getValue)
+                .map(LookupNamespaceDoc::getMap)
                 .orElse(Collections.emptyMap());
     }
 
     public <T> void save(LookupKey lookupKey, T value) {
         LookupEntry lookupEntry = new LookupEntry();
         lookupEntry.setJsonNode(objectMapper.valueToTree(value));
-        lookupEntry.setVersion(1l);
+        lookupEntry.setVersion(1L);
 
         LookupNamespaceDoc lookupNamespaceDoc = new LookupNamespaceDoc();
         lookupNamespaceDoc.setNamespace(lookupKey.namespace());
@@ -49,6 +44,7 @@ public class LookupService {
             map = new HashMap<>();
             map.put(lookupKey.key(), lookupEntry);
         }
+        lookupNamespaceDoc.setMap(map);
         lookupRepository.save(lookupNamespaceDoc);
     }
 }

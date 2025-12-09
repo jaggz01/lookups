@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.domain.LookupEntry;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.domain.record.LookupKey;
-import com.jagjeet.lookup.core.initializer.CouchbaseTestContainerBase;
 import com.jagjeet.lookup.core.initializer.TestCouchbaseConfiguration;
 import com.jagjeet.lookup.core.service.LookupService;
 import lombok.Data;
@@ -19,7 +18,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.Duration;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -37,32 +35,38 @@ public class LookupRepositoryTest {
     @Autowired
     ObjectMapper objectMapper;
 
-    @BeforeAll
-    void saveMockData() throws JsonProcessingException {
+    private final String USER_NAMESPACE = "user-namespace";
+
+    static void connectCluster() {
         Cluster cluster = Cluster.connect("localhost", ClusterOptions.clusterOptions("Administrator", "admin123"));
         cluster.bucket("lookups");
         cluster.waitUntilReady(Duration.ofSeconds(3_000));
+    }
 
-        JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
-        LookupEntry entry =  new LookupEntry();
-        entry.setJsonNode(jsonNode);
-        entry.setVersion(1L);
+    @BeforeAll
+    void saveMockData() throws JsonProcessingException {
+        connectCluster();
 
-        Map<String, LookupEntry> value = new HashMap<>();
-        value.put("users", entry);
+        User user = new User();
+        user.setName("John Doe");
+
+        LookupEntry lookupEntry = new LookupEntry();
+        lookupEntry.setVersion(1L);
+        lookupEntry.setJsonNode(objectMapper.valueToTree(user));
 
         LookupNamespaceDoc lookupNamespaceDoc = new LookupNamespaceDoc();
-        lookupNamespaceDoc.setNamespace("user-namespace");
-        lookupNamespaceDoc.setValue(value);
+        lookupNamespaceDoc.setNamespace(USER_NAMESPACE);
+        lookupNamespaceDoc.setMap(Map.of("john_user", lookupEntry));
 
         lookupRepository.save(lookupNamespaceDoc);
+
     }
 
     @Test
     void testGetNameSpaceKeyOperation() throws JsonProcessingException {
         User user = new User();
         user.setName("John Doe");
-        Assertions.assertEquals(lookupService.get(new LookupKey("user-namespace",  "users"), User.class), Optional.of(user));
+        Assertions.assertEquals(lookupService.get(new LookupKey(USER_NAMESPACE,  "john_user"), User.class), Optional.of(user));
     }
 
     @Test
@@ -72,17 +76,16 @@ public class LookupRepositoryTest {
         lookupEntry.setJsonNode(jsonNode);
         lookupEntry.setVersion(1L);
 
-        Map<String, LookupEntry> allInNamespace = lookupService.getAllInNamespace(new LookupKey("user-namespace", "users"));
-        Assertions.assertEquals(1, allInNamespace.size());
-        Assertions.assertEquals(lookupEntry.getJsonNode(), allInNamespace.get("users").getJsonNode());
+        Map<String, LookupEntry> allInNamespace = lookupService.getAllInNamespace(new LookupKey(USER_NAMESPACE, "john_user"));
+        Assertions.assertEquals(lookupEntry.getJsonNode(), allInNamespace.get("john_user").getJsonNode());
     }
 
     @Test
     void testSave() {
         User user = new User();
         user.setName("Christopher Julian");
-        lookupService.save(new LookupKey("user-namespace", "users"), user);
-        Assertions.assertEquals(lookupService.get(new LookupKey("user-namespace",  "users"), User.class), Optional.of(user));
+        lookupService.save(new LookupKey(USER_NAMESPACE, "christopher_user"), user);
+        Assertions.assertEquals(lookupService.get(new LookupKey(USER_NAMESPACE,  "christopher_user"), User.class), Optional.of(user));
     }
 
     @Data
