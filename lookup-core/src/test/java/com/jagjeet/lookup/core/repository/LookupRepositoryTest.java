@@ -20,11 +20,12 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = TestCouchbaseConfiguration.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class LookupRepositoryTest extends CouchbaseTestContainerBase {
+public class LookupRepositoryTest {
 
     @Autowired
     LookupRepository lookupRepository;
@@ -32,13 +33,14 @@ public class LookupRepositoryTest extends CouchbaseTestContainerBase {
     @Autowired
     LookupService lookupService;
 
-    ObjectMapper objectMapper = new ObjectMapper();
+    @Autowired
+    ObjectMapper objectMapper;
 
     @BeforeAll
     void saveMockData() throws JsonProcessingException {
-        //Cluster cluster = Cluster.connect("localhost", ClusterOptions.clusterOptions("Administrator", "admin123"));
-        //cluster.bucket("lookups");
-        //cluster.waitUntilReady(Duration.ofSeconds(3_000));
+        Cluster cluster = Cluster.connect("localhost", ClusterOptions.clusterOptions("Administrator", "admin123"));
+        cluster.bucket("lookups");
+        cluster.waitUntilReady(Duration.ofSeconds(3_000));
 
         JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
         LookupEntry entry =  new LookupEntry();
@@ -56,8 +58,23 @@ public class LookupRepositoryTest extends CouchbaseTestContainerBase {
     }
 
     @Test
-    void testCouchbaseGetOperation() throws JsonProcessingException {
+    void testGetNameSpaceKeyOperation() throws JsonProcessingException {
         JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
-        Assertions.assertEquals(lookupService.get(new LookupKey("user-namespace",  "users")), jsonNode);
+        LookupEntry lookupEntry = new LookupEntry();
+        lookupEntry.setJsonNode(jsonNode);
+        lookupEntry.setVersion(1L);
+        Assertions.assertEquals(lookupService.get(new LookupKey("user-namespace",  "users")), Optional.of(lookupEntry));
+    }
+
+    @Test
+    void testGetAllInNamespace() throws JsonProcessingException {
+        JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
+        LookupEntry lookupEntry = new LookupEntry();
+        lookupEntry.setJsonNode(jsonNode);
+        lookupEntry.setVersion(1L);
+
+        Map<String, LookupEntry> allInNamespace = lookupService.getAllInNamespace(new LookupKey("user-namespace", "users"));
+        Assertions.assertEquals(1, allInNamespace.size());
+        Assertions.assertEquals(lookupEntry.getJsonNode(), allInNamespace.get("users").getJsonNode());
     }
 }
