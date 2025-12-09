@@ -21,10 +21,10 @@ public class LookupService {
     public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) {
         return  lookupRepository.findById(lookupKey.namespace())
                 .map(lookupNamespaceDoc -> lookupNamespaceDoc.getMap().get(lookupKey.key()))
-                .map(entry -> objectMapper.convertValue(entry.getJsonNode(), valueType));
+                .map(entry -> objectMapper.convertValue(entry, valueType));
     }
 
-    public Map<String, LookupEntry>  getAllInNamespace(LookupKey lookupKey) {
+    public Map<String, Object>  getAllInNamespace(LookupKey lookupKey) {
         return lookupRepository.findById(lookupKey.namespace())
                 .map(LookupNamespaceDoc::getMap)
                 .orElse(Collections.emptyMap());
@@ -37,7 +37,7 @@ public class LookupService {
 
         LookupNamespaceDoc lookupNamespaceDoc = new LookupNamespaceDoc();
         lookupNamespaceDoc.setNamespace(lookupKey.namespace());
-        Map<String, LookupEntry> map = getAllInNamespace(lookupKey);
+        Map<String, Object> map = getAllInNamespace(lookupKey);
         if(map != null)
             map.put(lookupKey.key(), lookupEntry);
         else {

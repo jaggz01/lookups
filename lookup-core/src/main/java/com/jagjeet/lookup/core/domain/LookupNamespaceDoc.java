@@ -11,5 +11,5 @@ import java.util.Map;
 public class LookupNamespaceDoc {
     @Id
     public String namespace;
-    public Map<String, LookupEntry> map;
+    public Map<String, Object> map;
 }

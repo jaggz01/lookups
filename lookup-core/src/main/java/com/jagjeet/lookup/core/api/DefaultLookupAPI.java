@@ -16,7 +16,7 @@ public class DefaultLookupAPI {
 
     private final LookupService lookupService;
 
-    public <T> Map<String, LookupEntry> getAllInNameSpace(LookupKey lookupKey, Class<T> valueType) {
+    public <T> Map<String, Object> getAllInNameSpace(LookupKey lookupKey, Class<T> valueType) {
         return lookupService.getAllInNamespace(lookupKey);
     }
 

@@ -56,7 +56,7 @@ public class LookupRepositoryTest {
 
         LookupNamespaceDoc lookupNamespaceDoc = new LookupNamespaceDoc();
         lookupNamespaceDoc.setNamespace(USER_NAMESPACE);
-        lookupNamespaceDoc.setMap(Map.of("john_user", lookupEntry));
+        lookupNamespaceDoc.setMap(Map.of("john_user", user));
 
         lookupRepository.save(lookupNamespaceDoc);
 
@@ -76,8 +76,8 @@ public class LookupRepositoryTest {
         lookupEntry.setJsonNode(jsonNode);
         lookupEntry.setVersion(1L);
 
-        Map<String, LookupEntry> allInNamespace = lookupService.getAllInNamespace(new LookupKey(USER_NAMESPACE, "john_user"));
-        Assertions.assertEquals(lookupEntry.getJsonNode(), allInNamespace.get("john_user").getJsonNode());
+        Map<String, Object> allInNamespace = lookupService.getAllInNamespace(new LookupKey(USER_NAMESPACE, "john_user"));
+        Assertions.assertEquals(jsonNode, allInNamespace.get("john_user"));
     }
 
     @Test
