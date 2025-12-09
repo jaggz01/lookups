@@ -77,6 +77,14 @@ public class LookupRepositoryTest {
         Assertions.assertEquals(lookupEntry.getJsonNode(), allInNamespace.get("users").getJsonNode());
     }
 
+    @Test
+    void testSave() {
+        User user = new User();
+        user.setName("Christopher Julian");
+        lookupService.save(new LookupKey("user-namespace", "users"), user);
+        Assertions.assertEquals(lookupService.get(new LookupKey("user-namespace",  "users"), User.class), Optional.of(user));
+    }
+
     @Data
     static class User{
         public String name;
