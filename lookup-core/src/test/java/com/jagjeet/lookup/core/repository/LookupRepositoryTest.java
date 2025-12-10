@@ -18,6 +18,8 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -91,5 +93,18 @@ public class LookupRepositoryTest {
     @Data
     static class User{
         public String name;
+    }
+
+    @Test
+    void testSaveList() {
+        List<String> listMovies = new ArrayList<>();
+        listMovies.add("Interstellar");
+        listMovies.add("The man of steel");
+        listMovies.add("Ford v ferrari");
+        LookupKey lookupKey = new LookupKey("movie-namespace", "favorite-movies");
+        lookupService.save(lookupKey, listMovies);
+
+        Map<String,Object> namespacedoc = lookupService.getAllInNamespace(lookupKey);
+        Assertions.assertEquals( listMovies, ((LookupEntry)namespacedoc.get("favorite-movies")).getValue());
     }
 }

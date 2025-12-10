@@ -8,5 +8,8 @@ public class LookupEntry {
 
     public JsonNode jsonNode;
     public long version;
+    public String valueType;
+    public Object value;
+
 
 }

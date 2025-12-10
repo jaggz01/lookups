@@ -25,26 +25,31 @@ public class LookupService {
     }
 
     public Map<String, Object>  getAllInNamespace(LookupKey lookupKey) {
+        HashMap<String, Object> emptyMap =  new HashMap<>();
         return lookupRepository.findById(lookupKey.namespace())
-                .map(LookupNamespaceDoc::getMap)
-                .orElse(Collections.emptyMap());
+                .map(lookupNamespaceDoc -> new HashMap<>(lookupNamespaceDoc.getMap()))
+                .orElse(emptyMap);
     }
 
     public <T> void save(LookupKey lookupKey, T value) {
-        LookupEntry lookupEntry = new LookupEntry();
-        lookupEntry.setJsonNode(objectMapper.valueToTree(value));
-        lookupEntry.setVersion(1L);
+        LookupNamespaceDoc doc =
+                lookupRepository
+                        .findById(lookupKey.namespace())
+                        .orElseGet(() -> {
+                            LookupNamespaceDoc d = new LookupNamespaceDoc();
+                            d.setNamespace(lookupKey.namespace());
+                            d.setMap(new HashMap<>());
+                            return d;
+                        });
 
-        LookupNamespaceDoc lookupNamespaceDoc = new LookupNamespaceDoc();
-        lookupNamespaceDoc.setNamespace(lookupKey.namespace());
-        Map<String, Object> map = getAllInNamespace(lookupKey);
-        if(map != null)
-            map.put(lookupKey.key(), lookupEntry);
-        else {
-            map = new HashMap<>();
-            map.put(lookupKey.key(), lookupEntry);
-        }
-        lookupNamespaceDoc.setMap(map);
-        lookupRepository.save(lookupNamespaceDoc);
+        LookupEntry lookupEntry = new LookupEntry();
+        lookupEntry.setValue(value);
+        lookupEntry.setVersion(1L);
+        lookupEntry.setValueType(value.getClass().getSimpleName());
+
+        doc.getMap().put(lookupKey.key(), lookupEntry);
+
+        lookupRepository.save(doc);
     }
+
 }
