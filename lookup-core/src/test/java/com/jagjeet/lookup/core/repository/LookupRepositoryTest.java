@@ -18,16 +18,14 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = TestCouchbaseConfiguration.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class LookupRepositoryTest {
 
+    public static final String MOVIE_NAMESPACE = "movie-namespace";
     @Autowired
     LookupRepository lookupRepository;
 
@@ -85,8 +83,9 @@ public class LookupRepositoryTest {
     void testSave() {
         User user = new User();
         user.setName("Christopher Julian");
-        lookupService.save(new LookupKey(USER_NAMESPACE, "christopher_user"), user);
-        Assertions.assertEquals(lookupService.get(new LookupKey(USER_NAMESPACE,  "christopher_user"), User.class), Optional.of(user));
+        LookupKey lookupKey = new LookupKey(USER_NAMESPACE, "christopher_user");
+        lookupService.save(lookupKey,  user);
+        Assertions.assertEquals(lookupService.get(lookupKey, User.class), Optional.of(user));
     }
 
     @Data
@@ -100,10 +99,45 @@ public class LookupRepositoryTest {
         listMovies.add("Interstellar");
         listMovies.add("The man of steel");
         listMovies.add("Ford v ferrari");
-        LookupKey lookupKey = new LookupKey("movie-namespace", "favorite-movies");
+        LookupKey lookupKey = new LookupKey(MOVIE_NAMESPACE, "favorite-movies");
         lookupService.save(lookupKey, listMovies);
 
         Map<String,Object> namespacedoc = lookupService.getAllInNamespace(lookupKey);
         Assertions.assertEquals( listMovies, namespacedoc.get("favorite-movies"));
     }
+
+    @Test
+    void testGetNotExistingKey() {
+        User user = new User();
+        user.setName("Jack sparrow");
+
+        Optional<User> user1 = lookupService.get(new LookupKey(USER_NAMESPACE, "jack_user"), User.class);
+        Assertions.assertFalse(user1.isPresent());
+    }
+
+    @Test
+    void testGetNotExistingNameSpace() {
+        User user = new User();
+        user.setName("Jack sparrow");
+
+        Optional<User> user1 = lookupService.get(new LookupKey("CORP_USER", "jack_user"), User.class);
+        Assertions.assertFalse(user1.isPresent());
+    }
+
+    @Test
+    void testSaveMap() {
+        Map<String, String> kvMap = new HashMap<>();
+        kvMap.put("Christopher Nolan", "Interstellar");
+        kvMap.put("Steven Spielberg", "Schindler's List");
+        kvMap.put("Martin Scorsese", "Goodfellas");
+
+        LookupKey lookupKey = new LookupKey(MOVIE_NAMESPACE, "director-move-map");
+
+        lookupService.save(lookupKey, kvMap);
+
+        Optional<HashMap> optionalMap = lookupService.get(lookupKey, HashMap.class);
+        Assertions.assertTrue(optionalMap.isPresent());
+        Assertions.assertEquals(kvMap, optionalMap.get());
+    }
+
 }
