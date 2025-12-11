@@ -10,6 +10,4 @@ public class LookupEntry {
     public long version;
     public String valueType;
     public Object value;
-
-
 }

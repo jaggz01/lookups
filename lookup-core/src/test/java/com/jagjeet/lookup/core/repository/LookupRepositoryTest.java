@@ -68,18 +68,17 @@ public class LookupRepositoryTest {
     void testGetNameSpaceKeyOperation() throws JsonProcessingException {
         User user = new User();
         user.setName("John Doe");
-        Assertions.assertEquals(lookupService.get(new LookupKey(USER_NAMESPACE,  "john_user"), User.class), Optional.of(user));
+        Optional<User> optionalUser = lookupService.get(new LookupKey(USER_NAMESPACE,  "john_user"), User.class);
+        Assertions.assertTrue(optionalUser.isPresent());
+        Assertions.assertEquals(optionalUser, Optional.of(user));
     }
 
     @Test
     void testGetAllInNamespace() throws JsonProcessingException {
         JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
-        LookupEntry lookupEntry = new LookupEntry();
-        lookupEntry.setJsonNode(jsonNode);
-        lookupEntry.setVersion(1L);
-
-        Map<String, Object> allInNamespace = lookupService.getAllInNamespace(new LookupKey(USER_NAMESPACE, "john_user"));
-        Assertions.assertEquals(jsonNode, allInNamespace.get("john_user"));
+        Optional<User> user = lookupService.get(new LookupKey(USER_NAMESPACE, "john_user"), User.class);
+        Assertions.assertTrue(user.isPresent());
+        Assertions.assertEquals(jsonNode, objectMapper.valueToTree(user.get()));
     }
 
     @Test
@@ -105,6 +104,6 @@ public class LookupRepositoryTest {
         lookupService.save(lookupKey, listMovies);
 
         Map<String,Object> namespacedoc = lookupService.getAllInNamespace(lookupKey);
-        Assertions.assertEquals( listMovies, ((LookupEntry)namespacedoc.get("favorite-movies")).getValue());
+        Assertions.assertEquals( listMovies, namespacedoc.get("favorite-movies"));
     }
 }

@@ -7,9 +7,9 @@ import com.jagjeet.lookup.core.domain.record.LookupKey;
 import com.jagjeet.lookup.core.repository.LookupRepository;
 import lombok.RequiredArgsConstructor;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @RequiredArgsConstructor
@@ -19,9 +19,16 @@ public class LookupService {
     private final ObjectMapper objectMapper;
 
     public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) {
-        return  lookupRepository.findById(lookupKey.namespace())
-                .map(lookupNamespaceDoc -> lookupNamespaceDoc.getMap().get(lookupKey.key()))
-                .map(entry -> objectMapper.convertValue(entry, valueType));
+
+        Map<String, Object> lookupNameSpaceKV = getAllInNamespace(lookupKey);
+
+        if(lookupNameSpaceKV.isEmpty()) return Optional.empty();
+
+        Object unTyped = lookupNameSpaceKV.get(lookupKey.key());
+
+        if(Objects.isNull(unTyped)) return Optional.empty();
+
+        return Optional.of(objectMapper.convertValue(unTyped, valueType));
     }
 
     public Map<String, Object>  getAllInNamespace(LookupKey lookupKey) {
@@ -41,13 +48,7 @@ public class LookupService {
                             d.setMap(new HashMap<>());
                             return d;
                         });
-
-        LookupEntry lookupEntry = new LookupEntry();
-        lookupEntry.setValue(value);
-        lookupEntry.setVersion(1L);
-        lookupEntry.setValueType(value.getClass().getSimpleName());
-
-        doc.getMap().put(lookupKey.key(), lookupEntry);
+        doc.getMap().put(lookupKey.key(), value);
 
         lookupRepository.save(doc);
     }
