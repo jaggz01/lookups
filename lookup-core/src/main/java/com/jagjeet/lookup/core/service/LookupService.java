@@ -1,7 +1,8 @@
 package com.jagjeet.lookup.core.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.jagjeet.lookup.core.domain.LookupEntry;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.domain.record.LookupKey;
 import com.jagjeet.lookup.core.repository.LookupRepository;
@@ -18,27 +19,54 @@ public class LookupService {
     private final LookupRepository lookupRepository;
     private final ObjectMapper objectMapper;
 
-    public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) {
+    public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) throws JsonProcessingException {
 
-        Map<String, Object> lookupNameSpaceKV = getAllInNamespace(lookupKey);
+        Map<String, String> lookupNameSpaceKV = getAllInNamespace(lookupKey);
 
         if(lookupNameSpaceKV.isEmpty()) return Optional.empty();
 
-        Object unTyped = lookupNameSpaceKV.get(lookupKey.key());
+        String unTyped = lookupNameSpaceKV.get(lookupKey.key());
 
         if(Objects.isNull(unTyped)) return Optional.empty();
 
-        return Optional.of(objectMapper.convertValue(unTyped, valueType));
+        return Optional.of(objectMapper.readValue(unTyped, valueType));
+    }
+    public <T> Optional<T> get(LookupKey lookupKey, TypeReference<T> type) throws JsonProcessingException {
+
+        Map<String, String> lookupNameSpaceKV = getAllInNamespace(lookupKey);
+
+        if(lookupNameSpaceKV.isEmpty()) return Optional.empty();
+
+        String unTyped = lookupNameSpaceKV.get(lookupKey.key());
+
+        if(Objects.isNull(unTyped)) return Optional.empty();
+
+        return Optional.of(objectMapper.readValue(unTyped, type));
     }
 
-    public Map<String, Object>  getAllInNamespace(LookupKey lookupKey) {
-        HashMap<String, Object> emptyMap =  new HashMap<>();
+    public void deleteAllNamespaces() {
+        lookupRepository.deleteAll();
+    }
+
+    public void deleteNamespace(LookupKey lookupKey) {
+        lookupRepository.deleteById(lookupKey.namespace());
+    }
+
+    public boolean existsNameSpace(LookupKey lookupKey) {
+        return lookupRepository.existsById(lookupKey.namespace());
+    }
+
+
+
+    public Map<String, String>  getAllInNamespace(LookupKey lookupKey) {
+        HashMap<String, String> emptyMap =  new HashMap<>();
         return lookupRepository.findById(lookupKey.namespace())
                 .map(lookupNamespaceDoc -> new HashMap<>(lookupNamespaceDoc.getMap()))
                 .orElse(emptyMap);
     }
 
-    public <T> void save(LookupKey lookupKey, T value) {
+    public <T> void save(LookupKey lookupKey, T value) throws JsonProcessingException {
+        String rawJson = objectMapper.writeValueAsString(value);
         LookupNamespaceDoc doc =
                 lookupRepository
                         .findById(lookupKey.namespace())
@@ -48,9 +76,8 @@ public class LookupService {
                             d.setMap(new HashMap<>());
                             return d;
                         });
-        doc.getMap().put(lookupKey.key(), value);
+        doc.getMap().put(lookupKey.key(), rawJson);
 
         lookupRepository.save(doc);
     }
-
 }

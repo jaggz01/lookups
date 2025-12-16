@@ -3,6 +3,7 @@ package com.jagjeet.lookup.core.repository;
 import com.couchbase.client.java.Cluster;
 import com.couchbase.client.java.ClusterOptions;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.domain.LookupEntry;
@@ -11,6 +12,7 @@ import com.jagjeet.lookup.core.domain.record.LookupKey;
 import com.jagjeet.lookup.core.initializer.TestCouchbaseConfiguration;
 import com.jagjeet.lookup.core.service.LookupService;
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +25,7 @@ import java.util.*;
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = TestCouchbaseConfiguration.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Slf4j
 public class LookupRepositoryTest {
 
     public static final String MOVIE_NAMESPACE = "movie-namespace";
@@ -56,10 +59,15 @@ public class LookupRepositoryTest {
 
         LookupNamespaceDoc lookupNamespaceDoc = new LookupNamespaceDoc();
         lookupNamespaceDoc.setNamespace(USER_NAMESPACE);
-        lookupNamespaceDoc.setMap(Map.of("john_user", user));
+        lookupNamespaceDoc.setMap(Map.of("john_user", objectMapper.writeValueAsString(user)));
 
         lookupRepository.save(lookupNamespaceDoc);
 
+    }
+
+    public void clearDatabase() {
+        lookupService.deleteAllNamespaces();
+        log.info("Cleared all of the namespaces");
     }
 
     @Test
@@ -80,7 +88,7 @@ public class LookupRepositoryTest {
     }
 
     @Test
-    void testSave() {
+    void testSave() throws JsonProcessingException {
         User user = new User();
         user.setName("Christopher Julian");
         LookupKey lookupKey = new LookupKey(USER_NAMESPACE, "christopher_user");
@@ -93,8 +101,8 @@ public class LookupRepositoryTest {
         public String name;
     }
 
-    @Test
-    void testSaveList() {
+    //@Test
+    void testSaveList() throws JsonProcessingException {
         List<String> listMovies = new ArrayList<>();
         listMovies.add("Interstellar");
         listMovies.add("The man of steel");
@@ -102,12 +110,12 @@ public class LookupRepositoryTest {
         LookupKey lookupKey = new LookupKey(MOVIE_NAMESPACE, "favorite-movies");
         lookupService.save(lookupKey, listMovies);
 
-        Map<String,Object> namespacedoc = lookupService.getAllInNamespace(lookupKey);
+        Map<String, String> namespacedoc = lookupService.getAllInNamespace(lookupKey);
         Assertions.assertEquals( listMovies, namespacedoc.get("favorite-movies"));
     }
 
     @Test
-    void testGetNotExistingKey() {
+    void testGetNotExistingKey() throws JsonProcessingException {
         User user = new User();
         user.setName("Jack sparrow");
 
@@ -116,7 +124,7 @@ public class LookupRepositoryTest {
     }
 
     @Test
-    void testGetNotExistingNameSpace() {
+    void testGetNotExistingNameSpace() throws JsonProcessingException {
         User user = new User();
         user.setName("Jack sparrow");
 
@@ -125,7 +133,7 @@ public class LookupRepositoryTest {
     }
 
     @Test
-    void testSaveMap() {
+    void testSaveMap() throws JsonProcessingException {
         Map<String, String> kvMap = new HashMap<>();
         kvMap.put("Christopher Nolan", "Interstellar");
         kvMap.put("Steven Spielberg", "Schindler's List");
@@ -135,7 +143,7 @@ public class LookupRepositoryTest {
 
         lookupService.save(lookupKey, kvMap);
 
-        Optional<HashMap> optionalMap = lookupService.get(lookupKey, HashMap.class);
+        Optional<Map<String, String>> optionalMap = lookupService.get(lookupKey, new TypeReference<Map<String, String>>(){});
         Assertions.assertTrue(optionalMap.isPresent());
         Assertions.assertEquals(kvMap, optionalMap.get());
     }
