@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
-import com.jagjeet.lookup.core.domain.record.LookupKey;
+import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.repository.LookupRepository;
 import lombok.RequiredArgsConstructor;
 

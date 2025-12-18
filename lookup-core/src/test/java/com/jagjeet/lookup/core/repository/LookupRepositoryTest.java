@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.domain.LookupEntry;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
-import com.jagjeet.lookup.core.domain.record.LookupKey;
+import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.initializer.TestCouchbaseConfiguration;
 import com.jagjeet.lookup.core.service.LookupService;
 import lombok.Data;

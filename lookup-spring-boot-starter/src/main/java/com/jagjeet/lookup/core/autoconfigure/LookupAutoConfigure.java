@@ -1,4 +1,4 @@
-package com.jagjeet.lookup.autoconfigure;
+package com.jagjeet.lookup.core.autoconfigure;
 
 import com.jagjeet.lookup.core.api.LookupAPI;
 import com.jagjeet.properties.LookupProperties;
