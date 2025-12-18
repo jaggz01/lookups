@@ -97,7 +97,11 @@
             <version>${junit-jupiter.version}</version>
         </dependency>
 
-
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-data-couchbase-test</artifactId>
+            <scope>test</scope> <!-- optional: can be compile scope if used in main too -->
+        </dependency>
     </dependencies>
 
 	<build>

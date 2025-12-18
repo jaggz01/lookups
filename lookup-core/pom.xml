@@ -53,8 +53,6 @@
             <version>${couchbase.testcontainer.version}</version>
             <scope>test</scope>
         </dependency>
-
-
     </dependencies>
 
 </project>

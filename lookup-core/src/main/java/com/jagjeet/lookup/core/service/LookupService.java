@@ -56,8 +56,6 @@ public class LookupService {
         return lookupRepository.existsById(lookupKey.namespace());
     }
 
-
-
     public Map<String, String>  getAllInNamespace(LookupKey lookupKey) {
         HashMap<String, String> emptyMap =  new HashMap<>();
         return lookupRepository.findById(lookupKey.namespace())

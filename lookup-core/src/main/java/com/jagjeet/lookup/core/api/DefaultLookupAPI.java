@@ -1,9 +1,13 @@
 package com.jagjeet.lookup.core.api;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.jagjeet.lookup.core.exception.LookUpWriteFailedException;
+import com.jagjeet.lookup.core.exception.LookupJsonProcessingException;
 import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.service.LookupService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.util.Assert;
 
 import java.util.Map;
 import java.util.Optional;
@@ -13,11 +17,57 @@ public class DefaultLookupAPI implements LookupAPI {
 
     private final LookupService lookupService;
 
-    public <T> Map<String, String> getAllInNameSpace(LookupKey lookupKey, Class<T> valueType) {
+    public Map<String, String> getAllInNameSpace(LookupKey lookupKey) {
+        lookupKeyValidations(lookupKey);
         return lookupService.getAllInNamespace(lookupKey);
     }
 
-    public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) throws JsonProcessingException {
-        return lookupService.get(lookupKey, valueType);
+    public <T> Optional<T> get(LookupKey lookupKey, TypeReference<T> typeReference) throws LookupJsonProcessingException {
+        lookupKeyValidations(lookupKey);
+        Assert.notNull(lookupKey.key(), "key cannot be null in lookupkey for this operation");
+
+        try {
+            return lookupService.get(lookupKey, typeReference);
+        } catch (JsonProcessingException e) {
+            throw new LookupJsonProcessingException(e.getMessage(), e);
+        }
     }
+
+    public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) throws LookupJsonProcessingException {
+        lookupKeyValidations(lookupKey);
+        Assert.notNull(lookupKey.key(), "key cannot be null in lookupkey for this operation");
+
+        try {
+            return lookupService.get(lookupKey, valueType);
+        } catch (JsonProcessingException e) {
+            throw new LookupJsonProcessingException(e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public <T> void save(LookupKey lookupKey, T value) throws LookUpWriteFailedException {
+        lookupKeyValidations(lookupKey);
+        Assert.notNull(lookupKey.key(), "key cannot be null in lookupkey for this operation");
+        try {
+            lookupService.save(lookupKey, value);
+        } catch (JsonProcessingException jpe) {
+            throw new LookUpWriteFailedException(jpe.getMessage(), jpe);
+        }
+    }
+
+    public void deleteFromNamespace(LookupKey lookupKey) {
+        lookupKeyValidations(lookupKey);
+        lookupService.deleteNamespace(lookupKey);
+    }
+
+    public void deleteAllFromNamespace() {
+        lookupService.deleteAllNamespaces();
+    }
+
+
+    public void lookupKeyValidations(LookupKey lookupKey) {
+        Assert.notNull(lookupKey, "LookupKey cannot be null");
+        Assert.notNull(lookupKey.namespace(), "Namespace in lookupkey cannot be null for this operation");
+    }
+
 }

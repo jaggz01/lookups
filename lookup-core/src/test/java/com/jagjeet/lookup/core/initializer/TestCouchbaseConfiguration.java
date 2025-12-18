@@ -2,6 +2,7 @@ package com.jagjeet.lookup.core.initializer;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.jagjeet.lookup.core.api.DefaultLookupAPI;
 import com.jagjeet.lookup.core.repository.LookupRepository;
 import com.jagjeet.lookup.core.service.LookupService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -22,22 +23,18 @@ public class TestCouchbaseConfiguration extends AbstractCouchbaseConfiguration {
     public LookupService lookupService(LookupRepository lookupRepository, ObjectMapper objectMapper) {
         return new LookupService(lookupRepository, objectMapper);
     }
+
+    @Bean
+    public DefaultLookupAPI defaultLookupAPI(LookupService lookupService) {
+        return new DefaultLookupAPI(lookupService);
+    }
+
     @Bean
     @ConditionalOnClass( {MappingCouchbaseConverter.class} )
     public MappingCouchbaseConverter getMappingCouchbaseConverter(CouchbaseMappingContext couchbaseMappingContext,
                                                                   CouchbaseCustomConversions couchbaseCustomConversions) {
         return new MappingCouchbaseConverter(couchbaseMappingContext, null, couchbaseCustomConversions);
     }
-
-/*    @Bean
-    public Jackson2ObjectMapperBuilderCustomizer blockUnsafeModules() {
-        return builder -> builder.modulesToInstall(modules ->
-                modules.removeIf(m ->
-                        m.getClass().getName().contains("Afterburner") ||
-                                m.getClass().getName().contains("Blackbird")
-                )
-        );
-    }*/
 
     @Bean
     @Primary
