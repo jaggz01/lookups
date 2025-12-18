@@ -51,13 +51,13 @@ class LookupServiceTest {
     }
 
     @Test
-    void save_ShouldSerializeObjectAndSave() throws JsonProcessingException {
+    void save_ShouldSerializeObjectAndSaveOrUpdate() throws JsonProcessingException {
         User user = new User();
         user.name = "Jane Doe";
 
         when(repo.findById("test-ns")).thenReturn(Optional.empty());
 
-        service.save(new LookupKey("test-ns", "user-key"), user);
+        service.saveOrUpdate(new LookupKey("test-ns", "user-key"), user);
 
         verify(repo).save(argThat(doc ->
                 doc.getNamespace().equals("test-ns") &&

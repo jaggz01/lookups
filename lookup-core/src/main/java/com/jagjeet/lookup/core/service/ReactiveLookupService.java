@@ -1,0 +1,79 @@
+package com.jagjeet.lookup.core.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
+import com.jagjeet.lookup.core.record.LookupKey;
+import com.jagjeet.lookup.core.repository.ReactiveLookupRepository;
+import lombok.RequiredArgsConstructor;
+import reactor.core.publisher.Mono;
+
+import java.util.*;
+
+@RequiredArgsConstructor
+public class ReactiveLookupService {
+
+    private final ReactiveLookupRepository lookupRepository;
+    private final ObjectMapper objectMapper;
+
+    public <T> Mono<T> get(LookupKey lookupKey, Class<T> valueType) throws JsonProcessingException {
+        return getAllInNamespace(lookupKey)
+                .flatMap(map -> {
+                        if(map.isEmpty())    return Mono.empty();
+                        if(Objects.isNull(map.get(lookupKey.key()))) return Mono.empty();
+
+                        return Mono.fromCallable(() -> objectMapper.readValue(map.get(lookupKey.key()), valueType));
+                })
+                .switchIfEmpty(Mono.empty());
+
+    }
+    public <T> Mono<T> get(LookupKey lookupKey, TypeReference<T> type) throws JsonProcessingException {
+
+        return getAllInNamespace(lookupKey)
+                .flatMap(map -> {
+                    if(map.isEmpty())    return Mono.empty();
+                    if(Objects.isNull(map.get(lookupKey.key()))) return Mono.empty();
+
+                    return Mono.fromCallable(() -> objectMapper.readValue(map.get(lookupKey.key()), type));
+                })
+                .switchIfEmpty(Mono.empty());
+    }
+
+    public void deleteAllNamespaces() {
+        lookupRepository.deleteAll();
+    }
+
+    public void deleteNamespace(LookupKey lookupKey) {
+        lookupRepository.deleteById(lookupKey.namespace());
+    }
+
+    public Mono<Boolean> existsNameSpace(LookupKey lookupKey) {
+        return lookupRepository.existsById(lookupKey.namespace());
+    }
+
+    public Mono<Map<String, String>>  getAllInNamespace(LookupKey lookupKey) {
+        return lookupRepository.findById(lookupKey.namespace())
+                .flatMap(lookupNamespaceDoc -> Mono.just(lookupNamespaceDoc.getMap()))
+                .defaultIfEmpty(Collections.emptyMap());
+    }
+
+    public <T> void saveOrUpdate(LookupKey lookupKey, T value) throws JsonProcessingException {
+        String rawJson = objectMapper.writeValueAsString(value);
+
+        lookupRepository.findById(lookupKey.namespace())
+                .switchIfEmpty(createLookupNamespaceDoc(lookupKey))
+                .flatMap(lookupNamespaceDoc -> {
+                    lookupNamespaceDoc.getMap().put(lookupKey.key(), rawJson);
+                    return Mono.just(lookupNamespaceDoc);
+                })
+                .doOnNext(lookupRepository::save).then();
+    }
+
+    private Mono<LookupNamespaceDoc> createLookupNamespaceDoc(LookupKey lookupKey) {
+        LookupNamespaceDoc d = new LookupNamespaceDoc();
+        d.setNamespace(lookupKey.namespace());
+        d.setMap(new HashMap<>());
+        return Mono.just(d);
+    }
+}

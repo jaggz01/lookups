@@ -45,11 +45,11 @@ public class DefaultLookupAPI implements LookupAPI {
     }
 
     @Override
-    public <T> void save(LookupKey lookupKey, T value) throws LookUpWriteFailedException {
+    public <T> void saveOrUpdate(LookupKey lookupKey, T value) throws LookUpWriteFailedException {
         lookupKeyValidations(lookupKey);
         Assert.notNull(lookupKey.key(), "key cannot be null in lookupkey for this operation");
         try {
-            lookupService.save(lookupKey, value);
+            lookupService.saveOrUpdate(lookupKey, value);
         } catch (JsonProcessingException jpe) {
             throw new LookUpWriteFailedException(jpe.getMessage(), jpe);
         }

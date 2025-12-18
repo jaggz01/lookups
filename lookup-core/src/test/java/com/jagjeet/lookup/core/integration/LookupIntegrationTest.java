@@ -7,7 +7,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.api.DefaultLookupAPI;
-import com.jagjeet.lookup.core.domain.LookupEntry;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.exception.LookUpWriteFailedException;
 import com.jagjeet.lookup.core.exception.LookupJsonProcessingException;
@@ -95,7 +94,7 @@ public class LookupIntegrationTest {
         User user = new User();
         user.setName("Christopher Julian");
         LookupKey lookupKey = new LookupKey(USER_NAMESPACE, "christopher_user");
-        lookupService.save(lookupKey,  user);
+        lookupService.saveOrUpdate(lookupKey,  user);
         Assertions.assertEquals(lookupService.get(lookupKey, User.class), Optional.of(user));
     }
 
@@ -111,7 +110,7 @@ public class LookupIntegrationTest {
         listMovies.add("The man of steel");
         listMovies.add("Ford v ferrari");
         LookupKey lookupKey = new LookupKey(MOVIE_NAMESPACE, "favorite-movies");
-        lookupService.save(lookupKey, listMovies);
+        lookupService.saveOrUpdate(lookupKey, listMovies);
 
         Map<String, String> namespacedoc = lookupService.getAllInNameSpace(lookupKey);
         Assertions.assertEquals( listMovies, namespacedoc.get("favorite-movies"));
@@ -144,7 +143,7 @@ public class LookupIntegrationTest {
 
         LookupKey lookupKey = new LookupKey(MOVIE_NAMESPACE, "director-move-map");
 
-        lookupService.save(lookupKey, kvMap);
+        lookupService.saveOrUpdate(lookupKey, kvMap);
 
         Optional<Map<String, String>> optionalMap = lookupService.get(lookupKey, new TypeReference<Map<String, String>>(){});
         Assertions.assertTrue(optionalMap.isPresent());

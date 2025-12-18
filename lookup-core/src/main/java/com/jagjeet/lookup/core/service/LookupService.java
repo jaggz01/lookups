@@ -63,7 +63,7 @@ public class LookupService {
                 .orElse(emptyMap);
     }
 
-    public <T> void save(LookupKey lookupKey, T value) throws JsonProcessingException {
+    public <T> void saveOrUpdate(LookupKey lookupKey, T value) throws JsonProcessingException {
         String rawJson = objectMapper.writeValueAsString(value);
         LookupNamespaceDoc doc =
                 lookupRepository
