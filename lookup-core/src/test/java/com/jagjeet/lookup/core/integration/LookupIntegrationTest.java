@@ -55,10 +55,6 @@ public class LookupIntegrationTest {
         User user = new User();
         user.setName("John Doe");
 
-        LookupEntry lookupEntry = new LookupEntry();
-        lookupEntry.setVersion(1L);
-        lookupEntry.setJsonNode(objectMapper.valueToTree(user));
-
         LookupNamespaceDoc lookupNamespaceDoc = new LookupNamespaceDoc();
         lookupNamespaceDoc.setNamespace(USER_NAMESPACE);
         lookupNamespaceDoc.setMap(Map.of("john_user", objectMapper.writeValueAsString(user)));
