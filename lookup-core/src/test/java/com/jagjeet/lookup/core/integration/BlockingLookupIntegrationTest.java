@@ -28,7 +28,7 @@ import java.util.*;
 @ContextConfiguration(classes = TestCouchbaseConfiguration.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Slf4j
-public class LookupIntegrationTest {
+public class BlockingLookupIntegrationTest {
 
     public static final String MOVIE_NAMESPACE = "movie-namespace";
     @Autowired
@@ -131,7 +131,7 @@ public class LookupIntegrationTest {
     }
 
     @Test
-    void testSaveMap() throws LookupJsonProcessingException, LookUpWriteFailedException {
+    void testSaveMap() throws LookUpWriteFailedException, LookupJsonProcessingException {
         Map<String, String> kvMap = new HashMap<>();
         kvMap.put("Christopher Nolan", "Interstellar");
         kvMap.put("Steven Spielberg", "Schindler's List");

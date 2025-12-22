@@ -17,11 +17,4 @@ import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 public class ReactiveLookupIntegrationTest {
 
 
-    @Autowired
-    ReactiveLookupRepository lookupRepository;
-
-    @Autowired
-    ObjectMapper objectMapper;
-
-
 }

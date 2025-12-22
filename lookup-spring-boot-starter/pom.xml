@@ -20,7 +20,7 @@
     <dependencies>
         <dependency>
             <groupId>com.jagjeet</groupId>
-            <artifactId>lookup-api</artifactId>
+            <artifactId>lookup-spring-boot-autoconfigure</artifactId>
             <version>${project.version}</version>
         </dependency>
     </dependencies>

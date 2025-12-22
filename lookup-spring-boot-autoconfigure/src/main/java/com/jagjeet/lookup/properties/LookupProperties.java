@@ -1,4 +1,4 @@
-package com.jagjeet.properties;
+package com.jagjeet.lookup.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
