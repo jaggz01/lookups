@@ -1,3 +1,4 @@
+
 package com.jagjeet.lookup.core.integration;
 
 import com.couchbase.client.java.Cluster;
@@ -17,6 +18,7 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -79,7 +81,10 @@ public class BlockingLookupIntegrationTest {
 
     @Test
     void testGetAllInNamespace() throws JsonProcessingException, LookupJsonProcessingException {
-        JsonNode jsonNode = objectMapper.readTree("{\"name\":\"John Doe\"}");
+        String json = """
+                {"name":"John Doe"}
+                """;
+        JsonNode jsonNode = objectMapper.readTree(json);
         Optional<User> user = lookupService.get(new LookupKey(USER_NAMESPACE, "john_user"), User.class);
         Assertions.assertTrue(user.isPresent());
         Assertions.assertEquals(jsonNode, objectMapper.valueToTree(user.get()));
