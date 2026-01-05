@@ -7,6 +7,7 @@ import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.repository.LookupRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -19,6 +20,7 @@ public class LookupService {
     private final LookupRepository lookupRepository;
     private final ObjectMapper objectMapper;
 
+    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
     public <T> Optional<T> get(LookupKey lookupKey, Class<T> valueType) throws JsonProcessingException {
 
         Map<String, String> lookupNameSpaceKV = getAllInNamespace(lookupKey);
@@ -31,6 +33,8 @@ public class LookupService {
 
         return Optional.of(objectMapper.readValue(unTyped, valueType));
     }
+
+    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
     public <T> Optional<T> get(LookupKey lookupKey, TypeReference<T> type) throws JsonProcessingException {
 
         Map<String, String> lookupNameSpaceKV = getAllInNamespace(lookupKey);
@@ -56,6 +60,7 @@ public class LookupService {
         return lookupRepository.existsById(lookupKey.namespace());
     }
 
+    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
     public Map<String, String>  getAllInNamespace(LookupKey lookupKey) {
         HashMap<String, String> emptyMap =  new HashMap<>();
         return lookupRepository.findById(lookupKey.namespace())

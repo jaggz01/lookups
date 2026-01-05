@@ -1,5 +1,6 @@
 package com.jagjeet.lookup.properties;
 
+import com.github.benmanes.caffeine.cache.CaffeineSpec;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -10,8 +11,6 @@ import java.time.Duration;
 public class LookupProperties {
     private boolean enabled = true;
     private boolean cacheEnabled = true;
-    private Cache cache = new Cache();
-    static class Cache {
-        private Duration ttl;
-    }
+    private Duration cacheTTL;
+    private CaffeineSpec caffeineSpec;
 }
