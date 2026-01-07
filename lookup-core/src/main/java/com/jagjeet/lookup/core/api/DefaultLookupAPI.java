@@ -47,7 +47,7 @@ public class DefaultLookupAPI implements LookupAPI {
     @Override
     public <T> void saveOrUpdate(LookupKey lookupKey, T value) throws LookUpWriteFailedException {
         lookupKeyValidations(lookupKey);
-        Assert.notNull(lookupKey.key(), "key cannot be null in lookupkey for this operation");
+        Assert.notNull(lookupKey.key(), "key cannot be null in lookup-key for this operation");
         try {
             lookupService.saveOrUpdate(lookupKey, value);
         } catch (JsonProcessingException jpe) {
@@ -67,7 +67,7 @@ public class DefaultLookupAPI implements LookupAPI {
 
     public void lookupKeyValidations(LookupKey lookupKey) {
         Assert.notNull(lookupKey, "LookupKey cannot be null");
-        Assert.notNull(lookupKey.namespace(), "Namespace in lookupkey cannot be null for this operation");
+        Assert.notNull(lookupKey.namespace(), "Namespace in lookup-key cannot be null for this operation");
     }
 
 }

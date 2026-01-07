@@ -11,6 +11,7 @@ import com.jagjeet.lookup.core.api.DefaultLookupAPI;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.exception.LookUpWriteFailedException;
 import com.jagjeet.lookup.core.exception.LookupJsonProcessingException;
+import com.jagjeet.lookup.core.initializer.TestResourceConfiguration;
 import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.initializer.TestCouchbaseConfiguration;
 import com.jagjeet.lookup.core.repository.LookupRepository;
@@ -20,6 +21,9 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
@@ -27,9 +31,10 @@ import java.time.Duration;
 import java.util.*;
 
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = TestCouchbaseConfiguration.class)
+@ContextConfiguration(classes = {TestCouchbaseConfiguration.class, TestResourceConfiguration.class})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Slf4j
+@EnableCaching
 public class BlockingLookupIntegrationTest {
 
     public static final String MOVIE_NAMESPACE = "movie-namespace";
@@ -41,6 +46,9 @@ public class BlockingLookupIntegrationTest {
 
     @Autowired
     ObjectMapper objectMapper;
+
+    @Autowired
+    CacheManager cacheManager;
 
     private final String USER_NAMESPACE = "user-namespace";
 
@@ -104,8 +112,8 @@ public class BlockingLookupIntegrationTest {
         public String name;
     }
 
-    //@Test
-    void testSaveList() throws JsonProcessingException, LookUpWriteFailedException {
+    @Test
+    void testSaveList() throws LookUpWriteFailedException, JsonProcessingException {
         List<String> listMovies = new ArrayList<>();
         listMovies.add("Interstellar");
         listMovies.add("The man of steel");
@@ -114,7 +122,7 @@ public class BlockingLookupIntegrationTest {
         lookupService.saveOrUpdate(lookupKey, listMovies);
 
         Map<String, String> namespacedoc = lookupService.getAllInNameSpace(lookupKey);
-        Assertions.assertEquals( listMovies, namespacedoc.get("favorite-movies"));
+        Assertions.assertEquals(objectMapper.writeValueAsString(listMovies), namespacedoc.get("favorite-movies"));
     }
 
     @Test
@@ -149,6 +157,54 @@ public class BlockingLookupIntegrationTest {
         Optional<Map<String, String>> optionalMap = lookupService.get(lookupKey, new TypeReference<Map<String, String>>(){});
         Assertions.assertTrue(optionalMap.isPresent());
         Assertions.assertEquals(kvMap, optionalMap.get());
+    }
+
+    @Test
+    void testGetAllInNamespaceUsesCache() {
+
+        LookupKey key = new LookupKey("namespace1", "key1");
+        Map<String, String> data = Map.of("key1", "value1");
+        LookupNamespaceDoc doc = new LookupNamespaceDoc();
+        doc.setNamespace("namespace1");
+        doc.setMap(new HashMap<>(data));
+
+        lookupRepository.save(doc);
+
+        // First call to trigger repository access
+        Map<String, String> firstResult = lookupService.getAllInNameSpace(key);
+        Assertions.assertEquals(data, firstResult);
+
+        Cache cache = cacheManager.getCache("lookupCache");
+        Assertions.assertNotNull(cache);
+
+        Cache.ValueWrapper valueWrapper = cache.get("namespace1_key1");
+        Assertions.assertNotNull(valueWrapper);
+    }
+
+    @Test
+    void testCacheExpiry() throws LookUpWriteFailedException, JsonProcessingException {
+
+        LookupKey key = new LookupKey("products", "fruits");
+
+        List<String> fruits = List.of("Apple", "Banana", "Mango", "Strawberry", "Pineapple");
+        lookupService.saveOrUpdate(key, fruits);
+
+        // First call to trigger repository access
+        Map<String, String> firstResult = lookupService.getAllInNameSpace(key);
+        Assertions.assertEquals(objectMapper.writeValueAsString(fruits), firstResult.get("fruits"));
+
+        try {
+            Thread.sleep(11_000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        Cache cache = cacheManager.getCache("lookupCache");
+        Assertions.assertNotNull(cache);
+
+        Cache.ValueWrapper valueWrapper = cache.get("products_fruits");
+        Assertions.assertNull(valueWrapper);
+
     }
 
 }

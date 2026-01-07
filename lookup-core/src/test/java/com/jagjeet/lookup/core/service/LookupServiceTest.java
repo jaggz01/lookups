@@ -112,32 +112,4 @@ class LookupServiceTest {
         Assertions.assertTrue(result.isEmpty(), "Expected empty map when namespace does not exist");
         Mockito.verify(repo, Mockito.times(1)).findById("nonExistingNamespace");
     }
-
-    @Test
-    void testGetAllInNamespaceUsesCache() {
-
-        LookupKey key = new LookupKey("namespace1", "key1");
-        Map<String, String> data = Map.of("key1", "value1");
-        LookupNamespaceDoc doc = new LookupNamespaceDoc();
-        doc.setNamespace("namespace1");
-        doc.setMap(new HashMap<>(data));
-
-        Mockito.when(repo.findById("namespace1"))
-                .thenReturn(Optional.of(doc));
-
-        // First call to trigger repository access
-        Map<String, String> firstResult = service1.getAllInNamespace(key);
-        Assertions.assertEquals(data, firstResult);
-
-        // Verify repository was called exactly once after the first call
-        Mockito.verify(repo, Mockito.times(1)).findById("namespace1");
-
-        // Second call should return cached data and not call repository again
-        Map<String, String> secondResult = service1.getAllInNamespace(key);
-        Assertions.assertEquals(data, secondResult);
-
-        // Ensure repository is still called only once in total
-        Mockito.verify(repo, Mockito.times(1)).findById("namespace1");
-        Mockito.verifyNoMoreInteractions(repo);
-    }
 }

@@ -1,3 +1,0 @@
-lookup:
-  cacheEnabled: true
-  caffeineSpec: expireAfter=PT300S

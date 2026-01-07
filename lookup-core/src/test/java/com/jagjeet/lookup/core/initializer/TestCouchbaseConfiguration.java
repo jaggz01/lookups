@@ -24,29 +24,11 @@ import org.springframework.data.couchbase.repository.config.EnableCouchbaseRepos
 public class TestCouchbaseConfiguration extends AbstractCouchbaseConfiguration {
 
     @Bean
-    public LookupService lookupService(LookupRepository lookupRepository, ObjectMapper objectMapper) {
-        return new LookupService(lookupRepository, objectMapper);
-    }
-
-    @Bean
-    public DefaultLookupAPI defaultLookupAPI(LookupService lookupService) {
-        return new DefaultLookupAPI(lookupService);
-    }
-
-    @Bean
     @ConditionalOnClass( {MappingCouchbaseConverter.class} )
     public MappingCouchbaseConverter getMappingCouchbaseConverter(CouchbaseMappingContext couchbaseMappingContext,
                                                                   CouchbaseCustomConversions couchbaseCustomConversions) {
         return new MappingCouchbaseConverter(couchbaseMappingContext, null, couchbaseCustomConversions);
     }
-
-    @Bean
-    @Primary
-    public ObjectMapper lookupObjectMapper() {
-        return JsonMapper.builder()
-                .build();
-    }
-
     @Override
     public String getConnectionString() {
         return "localhost";
@@ -66,11 +48,5 @@ public class TestCouchbaseConfiguration extends AbstractCouchbaseConfiguration {
     public String getBucketName() {
         return "lookups";
     }
-    @Bean
-    @ConditionalOnMissingBean(CacheManager.class)
-    public CacheManager cacheManager() {
-        CaffeineCacheManager cacheManager = new CaffeineCacheManager();
-        cacheManager.setCaffeine(Caffeine.from("expireAfterWrite=PT300S"));
-        return cacheManager;
-    }
+
 }
