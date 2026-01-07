@@ -23,12 +23,6 @@ import org.springframework.data.couchbase.repository.config.EnableCouchbaseRepos
 @EnableCouchbaseRepositories(basePackages = "com.jagjeet.lookup.core.repository")
 public class TestCouchbaseConfiguration extends AbstractCouchbaseConfiguration {
 
-    @Bean
-    @ConditionalOnClass( {MappingCouchbaseConverter.class} )
-    public MappingCouchbaseConverter getMappingCouchbaseConverter(CouchbaseMappingContext couchbaseMappingContext,
-                                                                  CouchbaseCustomConversions couchbaseCustomConversions) {
-        return new MappingCouchbaseConverter(couchbaseMappingContext, null, couchbaseCustomConversions);
-    }
     @Override
     public String getConnectionString() {
         return "localhost";

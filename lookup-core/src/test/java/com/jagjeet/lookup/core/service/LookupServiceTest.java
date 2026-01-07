@@ -24,7 +24,6 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@EnableCaching
 @SpringJUnitConfig(classes = {TestCouchbaseConfiguration.class})
 @ActiveProfiles("test")
 class LookupServiceTest {
@@ -32,9 +31,6 @@ class LookupServiceTest {
     LookupRepository repo = mock(LookupRepository.class);
     ObjectMapper mapper = new ObjectMapper();
     LookupService service = new LookupService(repo, mapper);
-
-    @Autowired
-    LookupService service1;
 
     static class User {
         public String name;
