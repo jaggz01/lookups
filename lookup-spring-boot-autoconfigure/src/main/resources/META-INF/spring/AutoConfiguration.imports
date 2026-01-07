@@ -1,1 +1,3 @@
+com.jagjeet.lookup.autoconfigure.BlockingLookupAutoConfigure
 com.jagjeet.lookup.autoconfigure.LookupAutoConfigure
+com.jagjeet.lookup.autoconfigure.ReactiveLookupAutoConfigure

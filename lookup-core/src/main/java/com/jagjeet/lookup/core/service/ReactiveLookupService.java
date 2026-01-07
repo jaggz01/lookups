@@ -7,6 +7,7 @@ import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.repository.ReactiveLookupRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import reactor.core.publisher.Mono;
 
 import java.util.*;
@@ -17,6 +18,7 @@ public class ReactiveLookupService {
     private final ReactiveLookupRepository lookupRepository;
     private final ObjectMapper objectMapper;
 
+    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
     public <T> Mono<T> get(LookupKey lookupKey, Class<T> valueType) throws JsonProcessingException {
         return getAllInNamespace(lookupKey)
                 .flatMap(map -> {
@@ -28,6 +30,7 @@ public class ReactiveLookupService {
                 .switchIfEmpty(Mono.empty());
 
     }
+    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
     public <T> Mono<T> get(LookupKey lookupKey, TypeReference<T> type) throws JsonProcessingException {
 
         return getAllInNamespace(lookupKey)
@@ -52,6 +55,7 @@ public class ReactiveLookupService {
         return lookupRepository.existsById(lookupKey.namespace());
     }
 
+    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
     public Mono<Map<String, String>>  getAllInNamespace(LookupKey lookupKey) {
         return lookupRepository.findById(lookupKey.namespace())
                 .flatMap(lookupNamespaceDoc -> Mono.just(lookupNamespaceDoc.getMap()))
