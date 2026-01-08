@@ -2,6 +2,8 @@ package com.jagjeet.lookup.autoconfigure;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.api.LookupAPI;
+import com.jagjeet.lookup.core.api.ReactiveDefaultLookupAPI;
+import com.jagjeet.lookup.core.api.ReactiveLookupAPI;
 import com.jagjeet.lookup.core.repository.ReactiveLookupRepository;
 import com.jagjeet.lookup.core.service.ReactiveLookupService;
 import com.jagjeet.lookup.properties.LookupProperties;
@@ -15,11 +17,17 @@ import reactor.core.publisher.Mono;
 @AutoConfiguration
 @EnableConfigurationProperties(LookupProperties.class)
 @ConditionalOnBean(LookupAPI.class)
+@ConditionalOnClass(Mono.class)
 public class ReactiveLookupAutoConfigure {
 
-    @ConditionalOnClass(Mono.class)
     @Bean
     public ReactiveLookupService lookupService(ReactiveLookupRepository reactiveLookupRepository, ObjectMapper objectMapper) {
         return new ReactiveLookupService(reactiveLookupRepository, objectMapper);
     }
+
+    @Bean
+    public ReactiveLookupAPI lookupAPI(ReactiveLookupService lookupService) {
+        return new ReactiveDefaultLookupAPI(lookupService);
+    }
+
 }

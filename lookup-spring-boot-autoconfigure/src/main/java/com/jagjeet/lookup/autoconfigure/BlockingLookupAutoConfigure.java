@@ -1,6 +1,7 @@
 package com.jagjeet.lookup.autoconfigure;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jagjeet.lookup.core.api.DefaultLookupAPI;
 import com.jagjeet.lookup.core.api.LookupAPI;
 import com.jagjeet.lookup.core.repository.LookupRepository;
 import com.jagjeet.lookup.core.service.LookupService;
@@ -24,5 +25,10 @@ public class BlockingLookupAutoConfigure {
     @Bean
     public LookupService lookupService(LookupRepository lookupRepository, ObjectMapper objectMapper) {
         return new LookupService(lookupRepository, objectMapper);
+    }
+
+    @Bean
+    public LookupAPI lookupAPI(LookupService lookupService) {
+        return new DefaultLookupAPI(lookupService);
     }
 }
