@@ -14,21 +14,13 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 
 @AutoConfiguration
-@EnableConfigurationProperties(LookupProperties.class)
-@ConditionalOnBean(LookupAPI.class)
 @ConditionalOnMissingClass("reactor.core.publisher.Mono")
 @RequiredArgsConstructor
 public class BlockingLookupAutoConfigure {
 
-    private final LookupProperties properties;
-
     @Bean
-    public LookupService lookupService(LookupRepository lookupRepository, ObjectMapper objectMapper) {
-        return new LookupService(lookupRepository, objectMapper);
-    }
-
-    @Bean
-    public LookupAPI lookupAPI(LookupService lookupService) {
+    public LookupAPI lookupAPI(LookupRepository lookupRepository, ObjectMapper objectMapper) {
+        LookupService lookupService = new LookupService(lookupRepository, objectMapper);
         return new DefaultLookupAPI(lookupService);
     }
 }

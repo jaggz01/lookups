@@ -16,7 +16,6 @@ import reactor.core.publisher.Mono;
 
 @AutoConfiguration
 @EnableConfigurationProperties(LookupProperties.class)
-@ConditionalOnBean(LookupAPI.class)
 @ConditionalOnClass(Mono.class)
 public class ReactiveLookupAutoConfigure {
 
