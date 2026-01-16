@@ -2,7 +2,6 @@
 package com.jagjeet.lookup.core.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.initializer.TestCouchbaseConfiguration;
 import com.jagjeet.lookup.core.repository.LookupRepository;
@@ -12,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.Map;

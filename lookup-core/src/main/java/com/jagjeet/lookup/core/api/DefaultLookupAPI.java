@@ -1,13 +1,13 @@
 package com.jagjeet.lookup.core.api;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.jagjeet.lookup.core.exception.LookUpWriteFailedException;
 import com.jagjeet.lookup.core.exception.LookupJsonProcessingException;
 import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.service.LookupService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.util.Assert;
+import tools.jackson.core.type.TypeReference;
 
 import java.util.Map;
 import java.util.Optional;

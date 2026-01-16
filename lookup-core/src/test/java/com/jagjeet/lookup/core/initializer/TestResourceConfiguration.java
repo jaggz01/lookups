@@ -1,7 +1,5 @@
 package com.jagjeet.lookup.core.initializer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.jagjeet.lookup.core.api.DefaultLookupAPI;
 import com.jagjeet.lookup.core.repository.LookupRepository;
@@ -13,6 +11,8 @@ import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.couchbase.repository.config.EnableCouchbaseRepositories;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @TestConfiguration
 @EnableCouchbaseRepositories(basePackages = "com.jagjeet.lookup.core.repository")

@@ -5,6 +5,7 @@ import com.jagjeet.lookup.properties.LookupProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.caffeine.CaffeineCacheManager;
@@ -12,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 
 @AutoConfiguration
 @EnableConfigurationProperties(LookupProperties.class)
+@ConditionalOnProperty(prefix = "lookup", name = "cacheEnabled", havingValue = "true")
 @RequiredArgsConstructor
 public class LookupAutoConfigure {
 
