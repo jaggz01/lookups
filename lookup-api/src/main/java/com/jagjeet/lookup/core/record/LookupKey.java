@@ -8,7 +8,7 @@ public record LookupKey(String namespace, String key) {
         Objects.requireNonNull(namespace, "Namespace must not be null");
 
         namespace = namespace.trim();
-        key = key.trim();
+        key = Objects.nonNull(key) ? key.trim() : null;
 
         if (namespace.isEmpty()) {
             throw new IllegalArgumentException("Namespace must not be empty");

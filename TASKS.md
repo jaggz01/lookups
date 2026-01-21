@@ -21,7 +21,8 @@ Use the following status markers:
 ## 📌 Tasks
 
 ### 🚀 Features
-- [ ] Implement caching mechanism with configuration controlled values
+- [ ] Better the save and update method arguments: Users should be able to pass individual values or a LookupRequest Object.
+- [X] Implement caching mechanism with configuration controlled values
 - [x] Implement the reactive & non-reactive code support.
 - [x] Create project skeleton with maven setup
 
@@ -42,15 +43,7 @@ Use the following status markers:
 
 ## 🏁 Completed Summary
 - [x] Project skeleton created
-- [x] Initial CI/CD pipeline configured
-- [x] Basic health check endpoint implemented
-
----
-
-## 🔄 In-Progress Summary
-- [~] Role-based access control
-- [~] Logging improvements
-- [~] Integration tests for payment flow
+- [x] Blocking testing with endpoint and junit
 
 ---
 

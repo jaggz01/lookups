@@ -12,5 +12,4 @@ public class LookupProperties {
     private boolean cacheEnabled = true;
     private Duration cacheTTL;
     private String caffeineSpec;
-    private LookupMode lookupMode = LookupMode.BLOCKING;
 }

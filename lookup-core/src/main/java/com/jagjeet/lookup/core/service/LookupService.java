@@ -9,10 +9,7 @@ import org.springframework.cache.annotation.Cacheable;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 @RequiredArgsConstructor
 public class LookupService {
@@ -31,6 +28,9 @@ public class LookupService {
 
         if(Objects.isNull(unTyped)) return Optional.empty();
 
+        if(unTyped instanceof  String)
+            return Optional.of((T)unTyped);
+
         return Optional.of(objectMapper.readValue(unTyped, valueType));
     }
 
@@ -44,6 +44,9 @@ public class LookupService {
         String unTyped = lookupNameSpaceKV.get(lookupKey.key());
 
         if(Objects.isNull(unTyped)) return Optional.empty();
+
+        if(unTyped instanceof  String)
+            return Optional.of((T)unTyped);
 
         return Optional.of(objectMapper.readValue(unTyped, type));
     }
@@ -69,7 +72,7 @@ public class LookupService {
     }
 
     public <T> void saveOrUpdate(LookupKey lookupKey, T value) throws JsonProcessingException {
-        String rawJson = objectMapper.writeValueAsString(value);
+        String rawJson = (value instanceof String) ? (String)value : objectMapper.writeValueAsString(value);
         LookupNamespaceDoc doc =
                 lookupRepository
                         .findById(lookupKey.namespace())
