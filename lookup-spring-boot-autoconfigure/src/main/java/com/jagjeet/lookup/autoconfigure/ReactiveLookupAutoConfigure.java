@@ -1,6 +1,5 @@
 package com.jagjeet.lookup.autoconfigure;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.api.ReactiveDefaultLookupAPI;
 import com.jagjeet.lookup.core.api.ReactiveLookupAPI;
 import com.jagjeet.lookup.core.repository.ReactiveLookupRepository;
@@ -10,8 +9,12 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import tools.jackson.databind.ObjectMapper;
 
-@AutoConfiguration
+@AutoConfiguration(afterName = {
+        "org.springframework.boot.data.couchbase.autoconfigure.DataCouchbaseReactiveAutoConfiguration",
+        "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration"
+})
 @EnableConfigurationProperties(LookupProperties.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
 public class ReactiveLookupAutoConfigure {

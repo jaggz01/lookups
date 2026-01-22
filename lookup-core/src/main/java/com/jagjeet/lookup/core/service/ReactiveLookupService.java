@@ -1,14 +1,14 @@
 package com.jagjeet.lookup.core.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.repository.ReactiveLookupRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import reactor.core.publisher.Mono;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.*;
 
@@ -19,25 +19,25 @@ public class ReactiveLookupService {
     private final ObjectMapper objectMapper;
 
     @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
-    public <T> Mono<T> get(LookupKey lookupKey, Class<T> valueType) throws JsonProcessingException {
+    public <T> Mono<T> get(LookupKey lookupKey, Class<T> valueType) {
         return getAllInNamespace(lookupKey)
                 .flatMap(map -> {
                         if(map.isEmpty())    return Mono.empty();
                         if(Objects.isNull(map.get(lookupKey.key()))) return Mono.empty();
-
-                        return Mono.fromCallable(() -> objectMapper.readValue(map.get(lookupKey.key()), valueType));
+                        if(map.get(lookupKey.key()) instanceof  String) return Mono.just((T)map.get(lookupKey.key()));
+                    return Mono.fromCallable(() -> objectMapper.readValue(map.get(lookupKey.key()), valueType));
                 })
                 .switchIfEmpty(Mono.empty());
 
     }
     @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
-    public <T> Mono<T> get(LookupKey lookupKey, TypeReference<T> type) throws JsonProcessingException {
+    public <T> Mono<T> get(LookupKey lookupKey, TypeReference<T> type) {
 
         return getAllInNamespace(lookupKey)
                 .flatMap(map -> {
                     if(map.isEmpty())    return Mono.empty();
                     if(Objects.isNull(map.get(lookupKey.key()))) return Mono.empty();
-
+                    if(map.get(lookupKey.key()) instanceof  String) return Mono.just((T)map.get(lookupKey.key()));
                     return Mono.fromCallable(() -> objectMapper.readValue(map.get(lookupKey.key()), type));
                 })
                 .switchIfEmpty(Mono.empty());
@@ -55,15 +55,15 @@ public class ReactiveLookupService {
         return lookupRepository.existsById(lookupKey.namespace());
     }
 
-    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
+    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace()")
     public Mono<Map<String, String>>  getAllInNamespace(LookupKey lookupKey) {
         return lookupRepository.findById(lookupKey.namespace())
                 .flatMap(lookupNamespaceDoc -> Mono.just(lookupNamespaceDoc.getMap()))
                 .defaultIfEmpty(Collections.emptyMap());
     }
 
-    public <T> void saveOrUpdate(LookupKey lookupKey, T value) throws JsonProcessingException {
-        String rawJson = objectMapper.writeValueAsString(value);
+    public <T> void saveOrUpdate(LookupKey lookupKey, T value) {
+        String rawJson = (value instanceof  String)? (String)value : objectMapper.writeValueAsString(value);
 
         lookupRepository.findById(lookupKey.namespace())
                 .switchIfEmpty(createLookupNamespaceDoc(lookupKey))

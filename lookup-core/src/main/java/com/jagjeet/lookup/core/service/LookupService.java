@@ -63,7 +63,7 @@ public class LookupService {
         return lookupRepository.existsById(lookupKey.namespace());
     }
 
-    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace() + '_' + #lookupKey.key()")
+    @Cacheable(cacheNames = "lookupCache", key = "#lookupKey.namespace()")
     public Map<String, String>  getAllInNamespace(LookupKey lookupKey) {
         HashMap<String, String> emptyMap =  new HashMap<>();
         return lookupRepository.findById(lookupKey.namespace())

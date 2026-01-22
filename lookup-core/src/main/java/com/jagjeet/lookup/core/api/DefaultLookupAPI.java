@@ -64,6 +64,10 @@ public class DefaultLookupAPI implements LookupAPI {
         lookupService.deleteAllNamespaces();
     }
 
+    public void existNameSpace(LookupKey key) {
+        lookupKeyValidations(key);
+        lookupService.existsNameSpace(key);
+    }
 
     public void lookupKeyValidations(LookupKey lookupKey) {
         Assert.notNull(lookupKey, "LookupKey cannot be null");
