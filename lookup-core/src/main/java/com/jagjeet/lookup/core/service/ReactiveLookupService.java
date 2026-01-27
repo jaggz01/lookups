@@ -70,7 +70,7 @@ public class ReactiveLookupService {
                     lookupNamespaceDoc.getMap().put(lookupKey.key(), rawJson);
                     return Mono.just(lookupNamespaceDoc);
                 })
-                .doOnNext(lookupRepository::save).then();
+                .flatMap(lookupRepository::save).then();
     }
 
     private Mono<LookupNamespaceDoc> createLookupNamespaceDoc(LookupKey lookupKey) {
