@@ -14,5 +14,5 @@ public interface ReactiveLookupAPI {
 
     <T> Mono<T> get(LookupKey lookupKey, Class<T> valueType);
 
-    <T> void saveOrUpdate(LookupKey lookupKey, T value);
+    <T> Mono<Void> saveOrUpdate(LookupKey lookupKey, T value);
 }

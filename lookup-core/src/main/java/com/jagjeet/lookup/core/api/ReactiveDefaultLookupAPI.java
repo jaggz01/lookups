@@ -33,9 +33,9 @@ public class ReactiveDefaultLookupAPI implements  ReactiveLookupAPI{
     }
 
     @Override
-    public <T> void saveOrUpdate(LookupKey lookupKey, T value) {
+    public <T> Mono<Void> saveOrUpdate(LookupKey lookupKey, T value) {
         lookupKeyValidations(lookupKey);
-        reactiveLookupService.saveOrUpdate(lookupKey, value);
+        return reactiveLookupService.saveOrUpdate(lookupKey, value);
     }
 
     public void lookupKeyValidations(LookupKey lookupKey) {

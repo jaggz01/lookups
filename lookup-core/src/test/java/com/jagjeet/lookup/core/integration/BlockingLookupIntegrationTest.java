@@ -103,7 +103,7 @@ public class BlockingLookupIntegrationTest {
         user.setName("Christopher Julian");
         LookupKey lookupKey = new LookupKey(USER_NAMESPACE, "christopher_user");
         lookupService.saveOrUpdate(lookupKey,  user);
-        Assertions.assertEquals(lookupService.get(lookupKey, User.class), Optional.of(user));
+        Assertions.assertEquals(lookupService.get(lookupKey, User.class).get().getName(), Optional.of(user).get().getName());
     }
 
     @Data

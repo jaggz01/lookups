@@ -1,6 +1,5 @@
 package com.jagjeet.lookup.core.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.jagjeet.lookup.core.domain.LookupNamespaceDoc;
 import com.jagjeet.lookup.core.record.LookupKey;
 import com.jagjeet.lookup.core.repository.ReactiveLookupRepository;
@@ -62,10 +61,10 @@ public class ReactiveLookupService {
                 .defaultIfEmpty(Collections.emptyMap());
     }
 
-    public <T> void saveOrUpdate(LookupKey lookupKey, T value) {
+    public <T> Mono<Void> saveOrUpdate(LookupKey lookupKey, T value) {
         String rawJson = (value instanceof  String)? (String)value : objectMapper.writeValueAsString(value);
 
-        lookupRepository.findById(lookupKey.namespace())
+        return lookupRepository.findById(lookupKey.namespace())
                 .switchIfEmpty(createLookupNamespaceDoc(lookupKey))
                 .flatMap(lookupNamespaceDoc -> {
                     lookupNamespaceDoc.getMap().put(lookupKey.key(), rawJson);
