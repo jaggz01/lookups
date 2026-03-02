@@ -23,8 +23,9 @@ public class ReactiveLookupService {
                 .flatMap(map -> {
                         if(map.isEmpty())    return Mono.empty();
                         if(Objects.isNull(map.get(lookupKey.key()))) return Mono.empty();
-                        if(map.get(lookupKey.key()) instanceof  String) return Mono.just((T)map.get(lookupKey.key()));
-                    return Mono.fromCallable(() -> objectMapper.readValue(map.get(lookupKey.key()), valueType));
+                        String unTyped = map.get(lookupKey.key());
+                        if(unTyped instanceof String) return Mono.just((T)unTyped);
+                    return Mono.fromCallable(() -> objectMapper.readValue(unTyped, valueType));
                 })
                 .switchIfEmpty(Mono.empty());
 
@@ -36,8 +37,9 @@ public class ReactiveLookupService {
                 .flatMap(map -> {
                     if(map.isEmpty())    return Mono.empty();
                     if(Objects.isNull(map.get(lookupKey.key()))) return Mono.empty();
-                    if(map.get(lookupKey.key()) instanceof  String) return Mono.just((T)map.get(lookupKey.key()));
-                    return Mono.fromCallable(() -> objectMapper.readValue(map.get(lookupKey.key()), type));
+                    String unTyped = map.get(lookupKey.key());
+                    if(unTyped instanceof String) return Mono.just((T)unTyped);
+                    return Mono.fromCallable(() -> objectMapper.readValue(unTyped, type));
                 })
                 .switchIfEmpty(Mono.empty());
     }
